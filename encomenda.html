@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Encomendar Comida</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .card form input, .card form select, .card form button {
+            display: block;
+            width: 100%;
+            margin: 8px 0;
+            padding: 8px;
+        }
+        .cartao-info {
+            display: none;
+            margin-top: 10px;
+        }
+        #pedido-lista {
+            border: 1px solid #ccc;
+            padding: 10px;
+            margin-top: 10px;
+            min-height: 50px;
+        }
+        #pedido-lista p {
+            margin: 4px 0;
+        }
+
+        /* Mensagem de status */
+        #mensagem-status {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 12px 20px;
+            border-radius: 5px;
+            color: white;
+            font-weight: bold;
+            display: none;
+            z-index: 1000;
+        }
+
+        .sucesso {
+            background-color: #4CAF50; /* verde */
+        }
+
+        .erro {
+            background-color: #f44336; /* vermelho */
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Encomendar Online 🛵</h1>
+</header>
+
+<nav>
+    <a href="index.html">Início</a>
+    <a href="menu.html">Menu</a>
+    <a href="pontos.html">Pontos</a>
+    <a href="apoio.html">Apoio</a>
+</nav>
+
+<section>
+    <div class="card">
+        <h2>Faça sua Encomenda</h2>
+        <form id="form-encomenda">
+            <input type="text" placeholder="Nome Completo" id="nome">
+            <input type="text" placeholder="Morada" id="morada">
+            
+            <label for="comida">Escolha a comida:</label>
+            <select id="comida">
+                <option>🇮🇹 Bruschetta (Itália)</option>
+                <option>🇯🇵 Missoshiru (Japão)</option>
+                <option>🇲🇽 Nachos (México)</option>
+                <option>🇫🇷 Sopa de Cebola (França)</option>
+                <option>🇬🇷 Tzatziki com Pão Pita (Grécia)</option>
+                <option>🇹🇭 Rolinho Primavera (Tailândia)</option>
+                <option>🍕 Pizza Italiana</option>
+                <option>🍣 Sushi Japonês</option>
+                <option>🍛 Feijoada Brasileira</option>
+                <option>🌮 Tacos Mexicanos</option>
+                <option>🥘 Paella Espanhola</option>
+                <option>🍜 Pad Thai (Tailândia)</option>
+                <option>🥩 Bife à Alemã</option>
+                <option>🍗 Frango Tandoori (Índia)</option>
+                <option>🥟 Dumplings Chineses</option>
+                <option>🍔 Hambúrguer Americano</option>
+                <option>🍰 Tiramisu (Itália)</option>
+                <option>🍮 Petit Gâteau (França)</option>
+                <option>🍫 Brigadeiro (Brasil)</option>
+                <option>🥞 Panquecas Americanas</option>
+                <option>🍡 Mochi (Japão)</option>
+                <option>🍮 Churros (Espanha/México)</option>
+            </select>
+
+            <input type="number" id="quantidade" placeholder="Quantidade" min="1" value="1">
+            <button type="button" onclick="adicionarPedido()">Adicionar ao Pedido</button>
+
+            <!-- Lista do pedido -->
+            <h3>Seu Pedido:</h3>
+            <div id="pedido-lista">
+                <p>Nenhum item adicionado ainda.</p>
+            </div>
+
+            <!-- Forma de pagamento -->
+            <label for="pagamento">Forma de Pagamento:</label>
+            <select id="pagamento" name="pagamento" onchange="mostrarCartao()">
+                <option value="dinheiro">Dinheiro na entrega</option>
+                <option value="cartao">Cartão de Crédito</option>
+            </select>
+
+            <!-- Campos do cartão -->
+            <div class="cartao-info" id="cartao-info">
+                <input type="text" placeholder="Número do Cartão" id="num_cartao">
+                <input type="text" placeholder="Nome no Cartão" id="nome_cartao">
+                <input type="text" placeholder="Validade (MM/AA)" id="validade_cartao">
+                <input type="text" placeholder="CVV" id="cvv_cartao">
+            </div>
+
+            <button type="submit">Confirmar Pedido</button>
+        </form>
+    </div>
+</section>
+
+<!-- Mensagem de status -->
+<div id="mensagem-status"></div>
+
+<footer>
+    © 2026 Sabores do Mundo
+</footer>
+
+<script>
+    const form = document.getElementById('form-encomenda');
+    const pedidoLista = document.getElementById('pedido-lista');
+    let pedido = [];
+
+    // Previne envio do formulário e valida
+    form.addEventListener('submit', function(event) {
+        event.preventDefault(); // Impede o recarregamento
+        validarFormulario();
+    });
+
+    function adicionarPedido() {
+        const comida = document.getElementById('comida').value;
+        const quantidade = document.getElementById('quantidade').value;
+
+        if (!quantidade || quantidade < 1) {
+            mostrarMensagem('Digite uma quantidade válida.', 'erro');
+            return;
+        }
+
+        pedido.push({comida, quantidade});
+        atualizarLista();
+    }
+
+    function atualizarLista() {
+        if (pedido.length === 0) {
+            pedidoLista.innerHTML = '<p>Nenhum item adicionado ainda.</p>';
+            return;
+        }
+
+        pedidoLista.innerHTML = '';
+        pedido.forEach(item => {
+            const p = document.createElement('p');
+            p.textContent = `${item.quantidade}x ${item.comida}`;
+            pedidoLista.appendChild(p);
+        });
+    }
+
+    function mostrarCartao() {
+        const metodo = document.getElementById('pagamento').value;
+        const camposCartao = document.getElementById('cartao-info');
+        camposCartao.style.display = metodo === 'cartao' ? 'block' : 'none';
+    }
+
+    function mostrarMensagem(texto, tipo) {
+        const mensagem = document.getElementById('mensagem-status');
+        mensagem.textContent = texto;
+        mensagem.className = tipo;
+        mensagem.style.display = 'block';
+
+        // Agora a mensagem fica 4 segundos
+        setTimeout(() => {
+            mensagem.style.display = 'none';
+        }, 4000);
+    }
+
+    function validarFormulario() {
+        const nome = document.getElementById('nome').value.trim();
+        const morada = document.getElementById('morada').value.trim();
+        const metodo = document.getElementById('pagamento').value;
+
+        if (pedido.length === 0 || !nome || !morada) {
+            mostrarMensagem('Complete todos os campos e adicione pelo menos um item.', 'erro');
+            return false;
+        }
+
+        if (metodo === 'cartao') {
+            const num = document.getElementById('num_cartao').value.trim();
+            const nomeCartao = document.getElementById('nome_cartao').value.trim();
+            const validade = document.getElementById('validade_cartao').value.trim();
+            const cvv = document.getElementById('cvv_cartao').value.trim();
+
+            if (!num || !nomeCartao || !validade || !cvv) {
+                mostrarMensagem('Preencha todos os dados do cartão.', 'erro');
+                return false;
+            }
+        }
+
+        mostrarMensagem('Pedido concluído com sucesso!', 'sucesso');
+        return true;
+    }
+</script>
+
+</body>
+</html>
